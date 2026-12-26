@@ -1,7 +1,7 @@
 import { Router, Request, Response } from 'express';
-import db, { isUniqueViolation } from '../db';
-import { authenticate } from '../middleware/auth';
-import { Holiday, NewHoliday } from '../types';
+import db, { isUniqueViolation } from '../db.js';
+import { authenticate } from '../middleware/auth.js';
+import { Holiday, NewHoliday } from '../types.js';
 
 const router = Router();
 

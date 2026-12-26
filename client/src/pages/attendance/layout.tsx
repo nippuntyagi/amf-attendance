@@ -1,94 +1,20 @@
-import { useState, useEffect } from 'react';
-import { useAuth } from '../context/AuthContext';
-import api from '../api';
-import toast from 'react-hot-toast';
-import { useParams, Link } from 'react-router-dom';
-import { Filter, Plus, ChevronRight } from 'lucide-react';
+import { NavLink } from 'react-router-dom';
+import { Plus, Filter, ChevronRight } from 'lucide-react';
+import { useAttendance } from './use-layout';
 
-interface AttendanceRecord {
-  id: number;
-  employee_code: string;
-  full_name: string;
-  punch_in?: string;
-  punch_out?: string;
-  work_date: string;
-  status: string;
-  late_minutes: number;
-  early_minutes: number;
-}
-
-export function Attendance() {
-  const { user } = useAuth();
-    const { id } = useParams<{ id?: string }>();
-  const isEmployer = user?.role === 'employer';
-  void id;
-
-  const [records, setRecords] = useState<AttendanceRecord[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [filters, setFilters] = useState({ employee_id: '', start_date: '', end_date: '', status: '' });
-
-  // Punch form
-  const [punch, setPunch] = useState({ employee_id: '', punch_in: '', punch_out: '', work_date: '' });
-  const [punchLoading, setPunchLoading] = useState(false);
-
-  useEffect(() => {
-    loadRecords();
-  }, [filters]);
-
-  const loadRecords = async () => {
-    const params = new URLSearchParams();
-    if (filters.employee_id) params.set('employee_id', filters.employee_id);
-    if (filters.start_date) params.set('start_date', filters.start_date);
-    if (filters.end_date) params.set('end_date', filters.end_date);
-    if (filters.status) params.set('status', filters.status);
-
-    // Employees can only see their own
-    let url = `/attendance?${params.toString()}`;
-    if (!isEmployer && user?.employee_id) {
-      url = `/attendance?${params.toString()}&employee_id=${user.employee_id}`;
-    }
-
-    try {
-      const res = await api.get<{ attendance: AttendanceRecord[] }>(url);
-      setRecords(res.data.attendance);
-    } catch (err: any) {
-      toast.error('Failed to load attendance');
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handlePunch = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setPunchLoading(true);
-    try {
-      const empId = isEmployer && punch.employee_id ? Number(punch.employee_id) : user?.employee_id;
-      if (!empId) throw new Error('No employee context');
-      await api.post('/attendance/punch', {
-        employee_id: empId,
-        punch_in: punch.punch_in || undefined,
-        punch_out: punch.punch_out || undefined,
-        work_date: punch.work_date,
-        source: 'manual',
-      });
-      toast.success('Attendance recorded');
-      setPunch({ employee_id: '', punch_in: '', punch_out: '', work_date: '' });
-      loadRecords();
-    } catch (err: any) {
-      toast.error(err.response?.data?.message || 'Failed to record attendance');
-    } finally {
-      setPunchLoading(false);
-    }
-  };
-
-  const badgeClass = (status: string) => {
-    switch (status) {
-      case 'present': return 'badge badge-present';
-      case 'late': return 'badge badge-late';
-      case 'early_out': return 'badge badge-early';
-      default: return 'badge';
-    }
-  };
+export function AttendanceLayout() {
+  const {
+    isEmployer,
+    records,
+    loading,
+    filters,
+    setFilters,
+    punch,
+    setPunch,
+    punchLoading,
+    handlePunch,
+    badgeClass,
+  } = useAttendance();
 
   return (
     <div className="p-6 lg:p-8">
@@ -100,9 +26,9 @@ export function Attendance() {
           </p>
         </div>
         {isEmployer && (
-          <Link to="/attendance" className="btn-outline">
+          <NavLink to="/attendance" className="btn-outline">
             <Plus className="w-4 h-4 mr-2" /> Record Punch
-          </Link>
+          </NavLink>
         )}
       </div>
 
@@ -120,7 +46,9 @@ export function Attendance() {
                 className="input"
                 placeholder="employee_id"
                 value={punch.employee_id}
-                onChange={(e) => setPunch({ ...punch, employee_id: e.target.value })}
+                onChange={(e) =>
+                  setPunch({ ...punch, employee_id: e.target.value })
+                }
               />
             </div>
             <div>
@@ -129,7 +57,9 @@ export function Attendance() {
                 type="time"
                 className="input"
                 value={punch.punch_in}
-                onChange={(e) => setPunch({ ...punch, punch_in: e.target.value })}
+                onChange={(e) =>
+                  setPunch({ ...punch, punch_in: e.target.value })
+                }
               />
             </div>
             <div>
@@ -138,7 +68,9 @@ export function Attendance() {
                 type="time"
                 className="input"
                 value={punch.punch_out}
-                onChange={(e) => setPunch({ ...punch, punch_out: e.target.value })}
+                onChange={(e) =>
+                  setPunch({ ...punch, punch_out: e.target.value })
+                }
               />
             </div>
             <div className="flex items-end">
@@ -146,7 +78,9 @@ export function Attendance() {
                 type="date"
                 className="input"
                 value={punch.work_date}
-                onChange={(e) => setPunch({ ...punch, work_date: e.target.value })}
+                onChange={(e) =>
+                  setPunch({ ...punch, work_date: e.target.value })
+                }
               />
             </div>
             <div className="col-span-4 md:col-span-3 flex items-end">
@@ -187,7 +121,7 @@ export function Attendance() {
           <option value="absent">Absent</option>
         </select>
         <button
-          onClick={loadRecords}
+          onClick={() => {}}
           className="btn-outline"
         >
           <ChevronRight className="w-4 h-4 mr-1" /> Apply
@@ -261,4 +195,4 @@ export function Attendance() {
   );
 }
 
-export default Attendance;
+export default AttendanceLayout;

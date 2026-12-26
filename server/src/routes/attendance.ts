@@ -1,9 +1,13 @@
 import { Router, Request, Response } from 'express';
-import db from '../db';
-import { authenticate } from '../middleware/auth';
-import { Attendance, NewAttendance, AttendanceRecord } from '../types';
+import db from '../db.js';
+import { authenticate } from '../middleware/auth.js';
+import { Attendance, NewAttendance, AttendanceRecord } from '../types.js';
 import * as fs from 'fs';
 import * as path from 'path';
+import { fileURLToPath } from 'url';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
 /** Combine a date ("2025-01-15") and time ("14:45") into a timestamp Postgres accepts ("2025-01-15T14:45:00") */
 function toTimestamp(date?: string, time?: string): string | null {
@@ -205,8 +209,8 @@ router.post('/import-csv', authenticate, async (req: Request, res: Response) => 
 
     const employee_code = row['employee_code'] || row['emp_code'];
     const work_date = row['work_date'] || row['date'];
-    const punch_in = row['punch_in'] || row['in'] || null;
-    const punch_out = row['punch_out'] || row['out'] || null;
+    const punch_in = row['punch_in'] || row['in'] || null || undefined;
+    const punch_out = row['punch_out'] || row['out'] || null || undefined;
 
     if (!employee_code || !work_date) {
       results.skipped++;

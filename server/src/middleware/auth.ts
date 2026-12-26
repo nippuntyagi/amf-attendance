@@ -1,7 +1,7 @@
 import { Request, Response, NextFunction } from 'express';
 import jwt from 'jsonwebtoken';
-import db from '../db';
-import { JWTPayload, UserRole } from '../types';
+import db from '../db.js';
+import { JWTPayload, UserRole } from '../types.js';
 
 const JWT_SECRET = process.env.JWT_SECRET || 'change_me_in_production';
 

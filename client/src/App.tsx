@@ -1,18 +1,18 @@
-import { Routes, Route, Navigate } from 'react-router-dom';
+import { Routes, Route } from 'react-router-dom';
 import { useAuth } from './context/AuthContext';
 import { AuthProvider } from './context/AuthContext';
 import { Layout } from './components/Layout';
 import { ProtectedRoute } from './components/ProtectedRoute';
 
-import Login from './pages/Login';
-import Register from './pages/Register';
-import Dashboard from './pages/Dashboard';
-import Attendance from './pages/Attendance';
-import Employees from './pages/Employees';
-import Leaves from './pages/Leaves';
-import Holidays from './pages/Holidays';
-import Salary from './pages/Salary';
-import ImportCsv from './pages/ImportCsv';
+import Login from './pages/login';
+import Register from './pages/register';
+import Dashboard from './pages/dashboard';
+import Attendance from './pages/attendance';
+import Employees from './pages/employees';
+import Leaves from './pages/leaves';
+import Holidays from './pages/holidays';
+import Salary from './pages/salary';
+import ImportCsv from './pages/import-csv';
 
 export function App() {
   const { isLoading } = useAuth();
@@ -36,7 +36,7 @@ export function App() {
           </ProtectedRoute>
         }
       >
-        <Route index element={<Navigate to="/dashboard" replace />} />
+        <Route index element={<Dashboard />} />
         <Route path="dashboard" element={<Dashboard />} />
         <Route path="attendance" element={<Attendance />} />
         <Route path="attendance/:id" element={<Attendance />} />
@@ -46,9 +46,6 @@ export function App() {
         <Route path="salary" element={<Salary />} />
         <Route path="import-csv" element={<ImportCsv />} />
       </Route>
-
-      {/* Redirect root to dashboard */}
-      <Route path="/" element={<Navigate to="/dashboard" replace />} />
     </Routes>
   );
 }

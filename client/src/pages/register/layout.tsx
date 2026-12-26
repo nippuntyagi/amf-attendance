@@ -1,52 +1,18 @@
-import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import toast from 'react-hot-toast';
-import api from '../api';
-import { UserRole } from '../context/AuthContext';
-import { Mail, User as UserIcon, LockKeyhole } from 'lucide-react';
+import { User as UserIcon, Mail, LockKeyhole } from 'lucide-react';
+import { UserRole } from '../../context/AuthContext';
+import { useRegister } from './use-layout';
 
-interface RegisterForm {
-  name: string;
-  email: string;
-  password: string;
-  role: UserRole;
-}
-
-export function Register() {
-  const [form, setForm] = useState<RegisterForm>({
-    name: '',
-    email: '',
-    password: '',
-    role: 'employee',
-  });
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState('');
-  const navigate = useNavigate();
-  
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setError('');
-    setLoading(true);
-    try {
-      const res = await api.post<{ token: string; user: any }>('/auth/register', form);
-      localStorage.setItem('token', res.data.token);
-      localStorage.setItem('user', JSON.stringify(res.data.user));
-      toast.success('Account created');
-      navigate('/dashboard');
-    } catch (err: any) {
-      setError(err.response?.data?.message || 'Registration failed');
-      toast.error(error || 'Registration failed');
-    } finally {
-      setLoading(false);
-    }
-  };
+export function RegisterLayout() {
+  const { form, setForm, loading, error, handleSubmit } = useRegister();
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gray-100 px-4">
       <div className="max-w-md w-full bg-white rounded-2xl shadow-lg p-8 md:p-12">
         <div className="text-center mb-8">
           <h2 className="text-2xl font-bold text-gray-900">Create account</h2>
-          <p className="text-gray-600 mt-2">Join your organization's attendance portal</p>
+          <p className="text-gray-600 mt-2">
+            Join your organization's attendance portal
+          </p>
         </div>
 
         {error && (
@@ -132,4 +98,4 @@ export function Register() {
   );
 }
 
-export default Register;
+export default RegisterLayout;

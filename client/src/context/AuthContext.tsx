@@ -29,33 +29,56 @@ interface AuthProviderProps {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
+// Read initial auth state from SSR-provided props, falling back to localStorage on the client.
+// This keeps SSR hydration in sync and avoids a loading flash on page load.
+function readInitialToken(initialToken: string | null): string | null {
+  if (initialToken) return initialToken;
+  if (typeof document !== 'undefined') {
+    try {
+      return localStorage.getItem('token');
+    } catch {
+      return null;
+    }
+  }
+  return null;
+}
+
+function readInitialUser(initialUser: any | null): any | null {
+  if (initialUser) return initialUser;
+  if (typeof document !== 'undefined') {
+    try {
+      const stored = localStorage.getItem('user');
+      if (stored) return JSON.parse(stored);
+    } catch {
+      return null;
+    }
+  }
+  return null;
+}
+
 export function AuthProvider({
   children,
   initialToken = null,
   initialUser = null,
 }: AuthProviderProps) {
-  const [user, setUser] = useState<User | null>(initialUser);
-  const [token, setToken] = useState<string | null>(initialToken);
-  // Render immediately (server: no async work; client: hydration happens in effect).
-  const [isLoading, setIsLoading] = useState(false);
+  const [user, setUser] = useState<User | null>(() => readInitialUser(initialUser));
+  const [token, setToken] = useState<string | null>(() => readInitialToken(initialToken));
 
-  // Client-only hydration from localStorage when the server did not provide auth state.
+  // Persist token to localStorage when it arrives from SSR props but localStorage is empty.
   useEffect(() => {
-    const storedToken = localStorage.getItem('token');
-    const storedUser = localStorage.getItem('user');
-    if (!token && storedToken && storedUser) {
+    if (token && typeof document !== 'undefined') {
       try {
-        setToken(storedToken);
-        setUser(JSON.parse(storedUser));
-      } catch {
-        setToken(storedToken);
-      }
+        if (!localStorage.getItem('token')) {
+          localStorage.setItem('token', token);
+        }
+        if (!localStorage.getItem('user') && initialUser) {
+          localStorage.setItem('user', JSON.stringify(initialUser));
+        }
+      } catch {}
     }
-    setIsLoading(false);
-  }, [token]);
+  }, [token, initialUser]);
 
   const login = (newToken: string, newUser: User) => {
-    // Persist for client-side hydration + set cookie for SSR server to read
     localStorage.setItem('token', newToken);
     localStorage.setItem('user', JSON.stringify(newUser));
     if (typeof document !== 'undefined') {
@@ -77,12 +100,8 @@ export function AuthProvider({
 
   const isAuthenticated = !!token && !!user;
 
-  if (isLoading) {
-    return null;
-  }
-
   return (
-    <AuthContext.Provider value={{ user, token, login, logout, isLoading, isAuthenticated }}>
+    <AuthContext.Provider value={{ user, token, login, logout, isLoading: false, isAuthenticated }}>
       {children}
     </AuthContext.Provider>
   );

@@ -1,39 +1,8 @@
-import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import toast from 'react-hot-toast';
-import api from '../api';
-import { User } from '../context/AuthContext';
 import { Mail, Lock, LogIn } from 'lucide-react';
+import { useLogin } from './use-layout';
 
-interface LoginForm {
-  email: string;
-  password: string;
-}
-
-export function Login() {
-  const [form, setForm] = useState<LoginForm>({ email: '', password: '' });
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState('');
-  const navigate = useNavigate();
-  
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setError('');
-    setLoading(true);
-    try {
-      const res = await api.post<{ token: string; user: User }>('/auth/login', form);
-      const { token, user } = res.data;
-      localStorage.setItem('token', token);
-      localStorage.setItem('user', JSON.stringify(user));
-      toast.success(`Welcome back, ${user.name}`);
-      navigate('/dashboard');
-    } catch (err: any) {
-      setError(err.response?.data?.message || 'Login failed');
-      toast.error(error || 'Login failed');
-    } finally {
-      setLoading(false);
-    }
-  };
+export function LoginLayout() {
+  const { form, setForm, loading, error, handleSubmit } = useLogin();
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gray-100 px-4">
@@ -43,7 +12,9 @@ export function Login() {
             <LogIn className="w-6 h-6 text-indigo-600" />
           </div>
           <h2 className="text-2xl font-bold text-gray-900">Welcome back</h2>
-          <p className="text-gray-600 mt-2">Sign in to your attendance account</p>
+          <p className="text-gray-600 mt-2">
+            Sign in to your attendance account
+          </p>
         </div>
 
         {error && (
@@ -115,4 +86,4 @@ export function Login() {
   );
 }
 
-export default Login;
+export default LoginLayout;

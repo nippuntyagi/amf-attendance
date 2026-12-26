@@ -1,7 +1,4 @@
-import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext';
-import api from '../api';
+import { NavLink } from 'react-router-dom';
 import {
   Clock,
   User,
@@ -11,102 +8,58 @@ import {
   CreditCard,
   Activity,
 } from 'lucide-react';
+import { useEmployerDashboard } from './use-layout';
 
-interface DashboardStats {
-  total_employees: number;
-  present_today: number;
-  absent_today: number;
-  late_today: number;
-  early_out_today: number;
-  pending_leaves: number;
-  total_salary_paid: number;
-}
+const statCards = [
+  {
+    title: 'Total Employees',
+    icon: User,
+    color: 'text-indigo-600',
+    bg: 'bg-indigo-50',
+  },
+  {
+    title: 'Present Today',
+    icon: Clock,
+    color: 'text-green-600',
+    bg: 'bg-green-50',
+  },
+  {
+    title: 'Late Today',
+    icon: RotateCcw,
+    color: 'text-orange-600',
+    bg: 'bg-orange-50',
+  },
+  {
+    title: 'Early Out Today',
+    icon: Activity,
+    color: 'text-blue-600',
+    bg: 'bg-blue-50',
+  },
+  {
+    title: 'Absent Today',
+    icon: AlertCircle,
+    color: 'text-red-600',
+    bg: 'bg-red-50',
+  },
+  {
+    title: 'Pending Leaves',
+    icon: FileText,
+    color: 'text-yellow-600',
+    bg: 'bg-yellow-50',
+  },
+] as const;
 
-export function Dashboard() {
-  const { user } = useAuth();
-  const [stats, setStats] = useState<DashboardStats>({
-    total_employees: 0,
-    present_today: 0,
-    absent_today: 0,
-    late_today: 0,
-    early_out_today: 0,
-    pending_leaves: 0,
-    total_salary_paid: 0,
-  });
-  const [recent, setRecent] = useState<any[]>([]);
-  const [pendingLeaves, setPendingLeaves] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
+const salaryCard = {
+  title: 'Total Salary Paid',
+  icon: CreditCard,
+  color: 'text-emerald-600',
+  bg: 'bg-emerald-50',
+} as const;
 
-  const isEmployer = user?.role === 'employer';
-
-  useEffect(() => {
-    Promise.all([
-      api.get<{ stats: DashboardStats }>('/dashboard/stats'),
-      api.get<{ recent_attendance: any[] }>('/dashboard/recent-attendance'),
-      api.get<{ pending_leaves: any[] }>('/dashboard/pending-leaves'),
-    ])
-      .then(([statsRes, recentRes, leavesRes]) => {
-        setStats(statsRes.data.stats);
-        setRecent(recentRes.data.recent_attendance);
-        setPendingLeaves(leavesRes.data.pending_leaves);
-      })
-      .finally(() => setLoading(false));
-  }, []);
+export function EmployerDashboardLayout() {
+  const { stats, recent, pendingLeaves, loading } = useEmployerDashboard();
 
   if (loading) return <div className="p-6">Loading...</div>;
-
-  const statCards = [
-    {
-      title: 'Total Employees',
-      value: stats.total_employees,
-      icon: User,
-      color: 'text-indigo-600',
-      bg: 'bg-indigo-50',
-    },
-    {
-      title: 'Present Today',
-      value: stats.present_today,
-      icon: Clock,
-      color: 'text-green-600',
-      bg: 'bg-green-50',
-    },
-    {
-      title: 'Late Today',
-      value: stats.late_today,
-      icon: RotateCcw,
-      color: 'text-orange-600',
-      bg: 'bg-orange-50',
-    },
-    {
-      title: 'Early Out Today',
-      value: stats.early_out_today,
-      icon: Activity,
-      color: 'text-blue-600',
-      bg: 'bg-blue-50',
-    },
-    {
-      title: 'Absent Today',
-      value: stats.absent_today,
-      icon: AlertCircle,
-      color: 'text-red-600',
-      bg: 'bg-red-50',
-    },
-    {
-      title: 'Pending Leaves',
-      value: stats.pending_leaves,
-      icon: FileText,
-      color: 'text-yellow-600',
-      bg: 'bg-yellow-50',
-    },
-  ];
-
-  const salaryCard = {
-    title: 'Total Salary Paid',
-    value: `₹${stats.total_salary_paid.toLocaleString()}`,
-    icon: CreditCard,
-    color: 'text-emerald-600',
-    bg: 'bg-emerald-50',
-  };
 
   return (
     <div className="p-6 lg:p-8">
@@ -114,33 +67,38 @@ export function Dashboard() {
         <div>
           <h1 className="text-2xl font-bold text-gray-900">Dashboard</h1>
           <p className="text-gray-600">
-            Welcome back, {user?.name} ({user?.role})
+            Organization overview at a glance
           </p>
         </div>
-        <Link to="/attendance" className="btn-outline">
+        <NavLink to="/attendance" className="btn-outline">
           View All Attendance
-        </Link>
+        </NavLink>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
-        {statCards.map((card) => (
-          <div key={card.title} className="glass-card p-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm font-medium text-gray-500">{card.title}</p>
-                <p className="text-2xl font-bold text-gray-900 mt-1">{card.value}</p>
-              </div>
-              <div className={`p-3 rounded-lg ${card.bg}`}>
-                <card.icon className={`w-6 h-6 ${card.color}`} />
+        {statCards.map((card) => {
+          const value = (stats as any)[card.title.toLowerCase().replace(' ', '_')];
+          return (
+            <div key={card.title} className="glass-card p-6">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm font-medium text-gray-500">{card.title}</p>
+                  <p className="text-2xl font-bold text-gray-900 mt-1">{value}</p>
+                </div>
+                <div className={`p-3 rounded-lg ${card.bg}`}>
+                  <card.icon className={`w-6 h-6 ${card.color}`} />
+                </div>
               </div>
             </div>
-          </div>
-        ))}
+          );
+        })}
         <div className="glass-card p-6">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-gray-500">{salaryCard.title}</p>
-              <p className="text-2xl font-bold text-gray-900 mt-1">{salaryCard.value}</p>
+              <p className="text-2xl font-bold text-gray-900 mt-1">
+                ₹{stats.total_salary_paid.toLocaleString()}
+              </p>
             </div>
             <div className={`p-3 rounded-lg ${salaryCard.bg}`}>
               <salaryCard.icon className={`w-6 h-6 ${salaryCard.color}`} />
@@ -226,13 +184,13 @@ export function Dashboard() {
               ))}
             </ul>
           )}
-          {isEmployer && pendingLeaves.length > 0 && (
-            <Link
+          {pendingLeaves.length > 0 && (
+            <NavLink
               to="/leaves"
               className="mt-4 inline-block text-sm text-indigo-600 hover:underline"
             >
               Manage all leaves
-            </Link>
+            </NavLink>
           )}
         </div>
       </div>
@@ -243,5 +201,3 @@ export function Dashboard() {
 function s(n: number) {
   return n === 1 ? '' : 's';
 }
-
-export default Dashboard;

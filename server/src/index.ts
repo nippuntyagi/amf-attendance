@@ -2,15 +2,19 @@ import 'dotenv/config';
 import express, { Application } from 'express';
 import cors from 'cors';
 import path from 'path';
-import { initDb } from './db';
+import { fileURLToPath } from 'url';
+import { initDb } from './db.js';
 
-import authRoutes from './routes/auth';
-import employeeRoutes from './routes/employees';
-import attendanceRoutes from './routes/attendance';
-import leaveRoutes from './routes/leaves';
-import holidayRoutes from './routes/holidays';
-import salaryRoutes from './routes/salary';
-import dashboardRoutes from './routes/dashboard';
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+import authRoutes from './routes/auth.js';
+import employeeRoutes from './routes/employees.js';
+import attendanceRoutes from './routes/attendance.js';
+import leaveRoutes from './routes/leaves.js';
+import holidayRoutes from './routes/holidays.js';
+import salaryRoutes from './routes/salary.js';
+import dashboardRoutes from './routes/dashboard.js';
 
 const app: Application = express();
 const PORT = process.env.PORT || 5001;

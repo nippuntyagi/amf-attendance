@@ -14,33 +14,40 @@ Built with **TypeScript** throughout.
 - Approve/reject employee leave requests
 - Track late logins, early logouts
 - View monthly salary records and total salary paid
+- View org-wide dashboard stats (org-wide attendance overview)
 
 ### Employee
-- View own attendance history
+- View own attendance history (personal dashboard)
 - Apply for leaves
-- View pending leaves and holidays
+- View own leave applications and holidays
 - View monthly salary
+- Role-aware dashboard with data visualization (attendance trend chart)
+
+## Authentication Persistence
+
+The user stays logged in across page refreshes and back/forward navigation. Auth state (token + user) is persisted in `localStorage` and a cookie, and the app hydrates before rendering protected routes.
 
 ## Tech Stack
 
 - **Backend:** Node.js + Express (TypeScript, `ts-node`/`tsc`)
-- **Database:** SQLite (`better-sqlite3`)
+- **Database:** PostgreSQL (Neon) via `pg` Pool
 - **Frontend:** React + Vite + TypeScript + Tailwind CSS
-- **Auth:** JWT (role-based: employer / employee)
+- **Auth:** JWT (role-based: employer / employee), bcryptjs
 
 ## Project Structure
 
 ```
 biometric-attendance-dashboard/
 ├── README.md
+├── CLAUDE.md
 ├── server/
 │   ├── package.json
 │   ├── tsconfig.json
 │   ├── .env.example
 │   ├── src/
-│   │   ├── index.ts              # Express entry point
-│   │   ├── db.ts                 # SQLite connection + schema init
-│   │   ├── seed.ts               # Seed data
+│   │   ├── index.ts              # Express entry point (port 5001)
+│   │   ├── db.ts                 # PostgreSQL connection + schema init
+│   │   ├── seed.ts               # Seed data (links users to employees)
 │   │   ├── types.ts              # Shared TypeScript interfaces
 │   │   ├── middleware/
 │   │   │   ├── auth.ts           # JWT auth + role guard
@@ -67,21 +74,50 @@ biometric-attendance-dashboard/
 │       ├── index.css
 │       ├── api.ts                # Axios instance + auth interceptor
 │       ├── context/
-│       │   └── AuthContext.tsx
+│       │   └── AuthContext.tsx   # Auth provider + localStorage hydration
 │       ├── components/
-│       │   ├── Layout.tsx
-│       │   ├── Sidebar.tsx
+│       │   ├── Layout.tsx        # Sidebar + Outlet
+│       │   ├── Sidebar.tsx       # Role-aware navigation
 │       │   └── ProtectedRoute.tsx
 │       └── pages/
-│           ├── Login.tsx
-│           ├── Register.tsx
-│           ├── Dashboard.tsx
-│           ├── Attendance.tsx
-│           ├── Employees.tsx
-│           ├── Leaves.tsx
-│           ├── Holidays.tsx
-│           ├── Salary.tsx
-│           └── ImportCsv.tsx
+│           ├── attendance/
+│           │   ├── index.tsx     # Route entry
+│           │   ├── layout.tsx    # UI (Tailwind)
+│           │   └── use-layout.ts # Logic (state + API)
+│           ├── dashboard/
+│           │   ├── index.tsx     # Role-aware dispatcher
+│           │   ├── layout.tsx    # Employer dashboard UI
+│           │   ├── use-layout.ts # Employer dashboard logic
+│           │   ├── employee-layout.tsx   # Employee dashboard UI
+│           │   └── use-employee.ts       # Employee dashboard logic
+│           ├── employees/
+│           │   ├── index.tsx
+│           │   ├── layout.tsx
+│           │   └── use-layout.ts
+│           ├── holidays/
+│           │   ├── index.tsx
+│           │   ├── layout.tsx
+│           │   └── use-layout.ts
+│           ├── leaves/
+│           │   ├── index.tsx
+│           │   ├── layout.tsx
+│           │   └── use-layout.ts
+│           ├── salary/
+│           │   ├── index.tsx
+│           │   ├── layout.tsx
+│           │   └── use-layout.ts
+│           ├── import-csv/
+│           │   ├── index.tsx
+│           │   ├── layout.tsx
+│           │   └── use-layout.ts
+│           ├── login/
+│           │   ├── index.tsx
+│           │   ├── layout.tsx
+│           │   └── use-layout.ts
+│           └── register/
+│               ├── index.tsx
+│               ├── layout.tsx
+│               └── use-layout.ts
 ```
 
 ## Getting Started
@@ -89,15 +125,17 @@ biometric-attendance-dashboard/
 ### Prerequisites
 - Node.js (v18+)
 - npm
+- PostgreSQL database (Neon or local)
 
 ### Backend
 
 ```bash
 cd server
 cp .env.example .env
+# Edit .env with your SQL_CONNECTION_STRING, JWT_SECRET, etc.
 npm install
 npm run seed        # optional: seed demo data
-npm run dev         # runs on http://localhost:5000 (ts-node)
+npm run dev         # runs on http://localhost:5001 (ts-node)
 # or:
 npm run build       # tsc -> dist/
 npm start           # node dist/index.js
@@ -108,10 +146,11 @@ npm start           # node dist/index.js
 ```bash
 cd client
 npm install
-npm run dev         # runs on http://localhost:5173 (proxy to :5000)
+npm run dev         # runs on http://localhost:5173 (proxy to :5001)
 ```
 
 ### Demo Accounts (after seeding)
+
 | Role | Email | Password |
 |------|-------|----------|
 | Employer | employer@demo.com | password |
@@ -132,7 +171,18 @@ npm run dev         # runs on http://localhost:5173 (proxy to :5000)
 - `PATCH /api/leaves/:id/review` — approve/reject (employer)
 - `GET/POST /api/holidays` — holidays
 - `GET/POST/PATCH /api/salary` — salary records
-- `GET /api/dashboard/stats` — dashboard overview
+- `GET /api/dashboard/stats` — dashboard overview (role-aware)
+- `GET /api/dashboard/recent-attendance` — recent attendance (role-aware)
+- `GET /api/dashboard/pending-leaves` — pending leaves (role-aware)
+
+## Page Architecture
+
+Each page follows a **layout + logic** split:
+- `layout.tsx` — pure UI rendering (Tailwind + lucide-react)
+- `use-layout.ts` — all React state, API calls, and handlers
+- `index.tsx` — thin wrapper that renders `<Layout />`
+
+The dashboard is role-aware: employers see org-wide stats, employees see personalized data with a visualization chart.
 
 ## License
 

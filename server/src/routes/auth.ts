@@ -1,9 +1,9 @@
 import { Router, Request, Response } from 'express';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
-import db from '../db';
-import { authenticate, JWT_SECRET } from '../middleware/auth';
-import { UserRole } from '../types';
+import db from '../db.js';
+import { authenticate, JWT_SECRET } from '../middleware/auth.js';
+import { UserRole } from '../types.js';
 
 const router = Router();
 const JWT_EXPIRES: string = process.env.JWT_EXPIRES || '7d';
@@ -46,7 +46,7 @@ router.post('/register', async (req: Request<{}, {}, RegisterBody>, res: Respons
 
     const userId = result.lastInsertRowid as number;
     const token = jwt.sign(
-      { id: userId, email, role },
+      { id: userId, email, role, employee_id: employee_id || undefined },
       JWT_SECRET,
       { expiresIn: JWT_EXPIRES as any }
     );
@@ -80,7 +80,7 @@ router.post('/login', async (req: Request<{}, {}, LoginBody>, res: Response) => 
     }
 
     const token = jwt.sign(
-      { id: user.id, email: user.email, role: user.role },
+      { id: user.id, email: user.email, role: user.role, employee_id: user.employee_id || undefined },
       JWT_SECRET,
       { expiresIn: JWT_EXPIRES as any }
     );

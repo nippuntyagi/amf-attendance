@@ -1,6 +1,6 @@
 import 'dotenv/config';
 import bcrypt from 'bcryptjs';
-import db, { initDb } from './db';
+import db, { initDb } from './db.js';
 
 async function seed() {
   console.log('Seeding database...');
