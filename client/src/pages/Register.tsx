@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import api from '../api';
 import { UserRole } from '../context/AuthContext';
-import { Mail, Lock, User as UserIcon, LockKeyhole } from 'lucide-react';
+import { Mail, User as UserIcon, LockKeyhole } from 'lucide-react';
 
 interface RegisterForm {
   name: string;

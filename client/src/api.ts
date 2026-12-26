@@ -1,4 +1,4 @@
-import axios, { AxiosError } from 'axios';
+import axios, { AxiosError, InternalAxiosRequestConfig } from 'axios';
 
 const API_BASE = '/api';
 
@@ -9,8 +9,33 @@ const api = axios.create({
   },
 });
 
-api.interceptors.request.use((config) => {
-  const token = localStorage.getItem('token');
+/** Module-level SSR token, set by the client SSR server before rendering. */
+let ssrToken: string | null = null;
+export function setSSRToken(token: string | null) {
+  ssrToken = token;
+}
+
+function getToken(): string | null {
+  // Browser: prefer cookie, fallback to localStorage (hydration backup)
+  if (typeof document !== 'undefined') {
+    const cookie = document.cookie
+      .split('; ')
+      .find((row) => row.startsWith('token='));
+    if (cookie) {
+      return cookie.split('=')[1];
+    }
+    try {
+      return localStorage.getItem('token');
+    } catch {
+      return null;
+    }
+  }
+  // Server: use the token passed by the SSR server
+  return ssrToken;
+}
+
+api.interceptors.request.use((config: InternalAxiosRequestConfig) => {
+  const token = getToken();
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
   }
@@ -20,9 +45,13 @@ api.interceptors.request.use((config) => {
 api.interceptors.response.use(
   (res) => res,
   (err: AxiosError) => {
-    if (err.response?.status === 401) {
-      localStorage.removeItem('token');
-      localStorage.removeItem('user');
+    // Only clear auth + redirect on the client
+    if (err.response?.status === 401 && typeof window !== 'undefined') {
+      document.cookie = 'token=; Max-Age=0; path=/';
+      try {
+        localStorage.removeItem('token');
+        localStorage.removeItem('user');
+      } catch {}
       if (window.location.pathname !== '/login') {
         window.location.href = '/login';
       }

@@ -3,7 +3,7 @@ import { useAuth } from '../context/AuthContext';
 import api from '../api';
 import toast from 'react-hot-toast';
 import { useParams, Link } from 'react-router-dom';
-import { Clock, User, Filter, Plus, ChevronRight } from 'lucide-react';
+import { Filter, Plus, ChevronRight } from 'lucide-react';
 
 interface AttendanceRecord {
   id: number;
@@ -21,7 +21,7 @@ export function Attendance() {
   const { user } = useAuth();
     const { id } = useParams<{ id?: string }>();
   const isEmployer = user?.role === 'employer';
-  const viewingOwn = !id || Number(id) === user?.employee_id;
+  void id;
 
   const [records, setRecords] = useState<AttendanceRecord[]>([]);
   const [loading, setLoading] = useState(true);

@@ -1,5 +1,4 @@
-import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
-import api from '../api';
+import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 
 export type UserRole = 'employer' | 'employee';
 
@@ -20,26 +19,48 @@ interface AuthContextType {
   isAuthenticated: boolean;
 }
 
+interface AuthProviderProps {
+  children: ReactNode;
+  /** Token injected by the SSR server on first render (from cookie). */
+  initialToken?: string | null;
+  /** User injected by the SSR server on first render (resolved from cookie). */
+  initialUser?: any | null;
+}
+
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
-export function AuthProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<User | null>(null);
-  const [token, setToken] = useState<string | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
+export function AuthProvider({
+  children,
+  initialToken = null,
+  initialUser = null,
+}: AuthProviderProps) {
+  const [user, setUser] = useState<User | null>(initialUser);
+  const [token, setToken] = useState<string | null>(initialToken);
+  // Render immediately (server: no async work; client: hydration happens in effect).
+  const [isLoading, setIsLoading] = useState(false);
 
+  // Client-only hydration from localStorage when the server did not provide auth state.
   useEffect(() => {
     const storedToken = localStorage.getItem('token');
     const storedUser = localStorage.getItem('user');
-    if (storedToken && storedUser) {
-      setToken(storedToken);
-      setUser(JSON.parse(storedUser));
+    if (!token && storedToken && storedUser) {
+      try {
+        setToken(storedToken);
+        setUser(JSON.parse(storedUser));
+      } catch {
+        setToken(storedToken);
+      }
     }
     setIsLoading(false);
-  }, []);
+  }, [token]);
 
   const login = (newToken: string, newUser: User) => {
+    // Persist for client-side hydration + set cookie for SSR server to read
     localStorage.setItem('token', newToken);
     localStorage.setItem('user', JSON.stringify(newUser));
+    if (typeof document !== 'undefined') {
+      document.cookie = `token=${newToken}; path=/; Max-Age=${60 * 60 * 24 * 7}`;
+    }
     setToken(newToken);
     setUser(newUser);
   };
@@ -47,6 +68,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const logout = () => {
     localStorage.removeItem('token');
     localStorage.removeItem('user');
+    if (typeof document !== 'undefined') {
+      document.cookie = 'token=; Max-Age=0; path=/';
+    }
     setToken(null);
     setUser(null);
   };

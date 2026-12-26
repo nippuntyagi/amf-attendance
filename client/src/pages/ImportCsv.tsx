@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import api from '../api';
 import toast from 'react-hot-toast';
-import { Upload, FileText, ChevronRight } from 'lucide-react';
+import { Upload, ChevronRight } from 'lucide-react';
 
 export function ImportCsv() {
   const [file, setFile] = useState<File | null>(null);
@@ -23,7 +23,7 @@ export function ImportCsv() {
     try {
       const formData = new FormData();
       formData.append('file', file);
-      const res = await api.post('/attendance/import-csv', formData, {
+      await api.post('/attendance/import-csv', formData, {
         headers: { 'Content-Type': 'multipart/form-data' },
       });
       toast.success('CSV imported successfully');

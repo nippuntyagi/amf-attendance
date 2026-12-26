@@ -14,7 +14,7 @@ import Holidays from './pages/Holidays';
 import Salary from './pages/Salary';
 import ImportCsv from './pages/ImportCsv';
 
-function App() {
+export function App() {
   const { isLoading } = useAuth();
 
   if (isLoading) {

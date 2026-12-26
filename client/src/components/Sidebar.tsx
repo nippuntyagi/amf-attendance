@@ -2,7 +2,6 @@ import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import {
   LayoutDashboard,
-  User,
   Clock,
   FileText,
   Users,
@@ -10,7 +9,6 @@ import {
   CreditCard,
   LogOut,
   Upload,
-  ChevronRight,
 } from 'lucide-react';
 
 interface NavItem {

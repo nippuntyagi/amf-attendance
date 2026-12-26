@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
 import api from '../api';
 import toast from 'react-hot-toast';
-import { Calendar, Plus, Trash2, Search } from 'lucide-react';
+import { Plus, Trash2, Search } from 'lucide-react';
 
 interface Holiday {
   id: number;

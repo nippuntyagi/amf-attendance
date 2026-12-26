@@ -1,6 +1,6 @@
 import { Pool } from 'pg';
 
-const connectionString = process.env.SQL_CONNECTION_STRING ?? "postgresql://neondb_owner:npg_AbiFBYj1T4IM@ep-misty-bread-biaybyz8-pooler.c-5.ap-southeast-1.aws.neon.tech/neondb?sslmode=require&channel_binding=require://neondb_owner:npg_AbiFBYj1T4IM@ep-misty-bread-biaybyz8-pooler.c-5.ap-southeast-1.aws.neon.tech/neondb?sslmode=require&channel_binding=require";
+const connectionString = process.env.SQL_CONNECTION_STRING;
 if (!connectionString) {
   throw new Error('SQL_CONNECTION_STRING environment variable is not set');
 }

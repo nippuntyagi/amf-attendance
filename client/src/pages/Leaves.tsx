@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
 import api from '../api';
 import toast from 'react-hot-toast';
-import { FileText, Plus, Clock, CheckCircle2, XCircle, Calendar, Search } from 'lucide-react';
+import { Plus, XCircle } from 'lucide-react';
 
 interface LeaveType {
   id: number;

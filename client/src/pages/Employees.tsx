@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
 import api from '../api';
 import toast from 'react-hot-toast';
-import { User, Plus, Trash2, Edit3, Search, ChevronRight } from 'lucide-react';
+import { Plus, Trash2, Search, ChevronRight } from 'lucide-react';
 
 interface Employee {
   id: number;

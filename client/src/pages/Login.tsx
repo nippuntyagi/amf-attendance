@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import api from '../api';
 import { User } from '../context/AuthContext';
-import { Mail, Lock, User as UserIcon, LogIn } from 'lucide-react';
+import { Mail, Lock, LogIn } from 'lucide-react';
 
 interface LoginForm {
   email: string;

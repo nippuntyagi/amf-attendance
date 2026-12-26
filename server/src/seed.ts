@@ -1,3 +1,4 @@
+import 'dotenv/config';
 import bcrypt from 'bcryptjs';
 import db, { initDb } from './db';
 
@@ -71,6 +72,13 @@ async function seed() {
      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, 1) ON CONFLICT (employee_code) DO NOTHING RETURNING id`,
     [employeeUser.id, 'EMP002', 'John Doe', 'john@demo.com', '+1234567891', 'Engineering', 'Software Engineer', '2024-03-15']
   );
+
+  // Link users to their employee records (back-reference users.employee_id -> employees.id)
+  const employerEmpRow = (await db.queryOne('SELECT id FROM employees WHERE employee_code = $1', ['EMP001'])) as { id: number };
+  const johnEmpRow = (await db.queryOne('SELECT id FROM employees WHERE employee_code = $1', ['EMP002'])) as { id: number };
+
+  await db.run('UPDATE users SET employee_id = $1 WHERE id = $2 AND role = $3', [employerEmpRow.id, employerUser.id, 'employer']);
+  await db.run('UPDATE users SET employee_id = $1 WHERE id = $2 AND role = $3', [johnEmpRow.id, employeeUser.id, 'employee']);
 
   console.log('Seed complete.');
   console.log('Employer: employer@demo.com / password');
