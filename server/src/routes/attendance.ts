@@ -5,6 +5,12 @@ import { Attendance, NewAttendance, AttendanceRecord } from '../types';
 import * as fs from 'fs';
 import * as path from 'path';
 
+/** Combine a date ("2025-01-15") and time ("14:45") into a timestamp Postgres accepts ("2025-01-15T14:45:00") */
+function toTimestamp(date?: string, time?: string): string | null {
+  if (!date || !time) return null;
+  return `${date}T${time}:00`;
+}
+
 const router = Router();
 
 /** Get attendance records with optional filters */
@@ -114,7 +120,7 @@ router.post('/punch', authenticate, async (req: Request<{}, {}, NewAttendance>, 
       `INSERT INTO attendance
        (employee_id, punch_in, punch_out, work_date, source, late_minutes, early_minutes, status)
        VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING id`,
-      [employee_id, punch_in || null, punch_out || null, work_date, source, late_minutes, early_minutes, status]
+      [employee_id, toTimestamp(work_date, punch_in), toTimestamp(work_date, punch_out), work_date, source, late_minutes, early_minutes, status]
     );
 
     const id = result.lastInsertRowid as number;
@@ -157,7 +163,7 @@ router.post('/punch-out', authenticate, async (req: Request<{}, {}, { employee_i
 
   await db.run(
     `UPDATE attendance SET punch_out = $1, early_minutes = $2, status = $3, updated_at = CURRENT_TIMESTAMP WHERE id = $4`,
-    [punch_out || null, early_minutes, newStatus, row.id]
+    [toTimestamp(today, punch_out), early_minutes, newStatus, row.id]
   );
 
   const updated = (await db.queryOne('SELECT * FROM attendance WHERE id = $1', [row.id])) as Attendance;
@@ -223,7 +229,7 @@ router.post('/import-csv', authenticate, async (req: Request, res: Response) => 
         `INSERT INTO attendance
          (employee_id, punch_in, punch_out, work_date, source, late_minutes, early_minutes, status)
          VALUES ($1, $2, $3, $4, 'csv', 0, 0, 'present') RETURNING id`,
-        [emp.id, punch_in, punch_out, work_date]
+        [emp.id, toTimestamp(work_date, punch_in), toTimestamp(work_date, punch_out), work_date]
       );
       results.inserted++;
     } catch (err: any) {
