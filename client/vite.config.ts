@@ -8,10 +8,14 @@ const isSsr = process.env.VITE_SSR === '1';
 // SPA fallback: serve index.html for any non-API route in dev so client-side
 // routing (e.g. window.location.href = '/dashboard') works without a 404.
 const spaFallback = () => ({
-  configureServer(server) {
-    server.middlewares.use((req, res, next) => {
-      if (req.url!.startsWith('/api') || req.url!.startsWith('/@fs') ||
-          req.url!.startsWith('/@vite') || req.url!.startsWith('/src')) {
+  configureServer(server: any) {
+    server.middlewares.use((req: any, res: any, next: any) => {
+      if (
+        req.url!.startsWith('/api') ||
+        req.url!.startsWith('/@fs') ||
+        req.url!.startsWith('/@vite') ||
+        req.url!.startsWith('/src')
+      ) {
         return next();
       }
       const ext = path.extname(req.url!);
@@ -30,6 +34,9 @@ export default defineConfig(() => ({
   resolve: {
     alias: {
       '@': path.resolve(__dirname, './src'),
+      '@app': path.resolve(__dirname, './src/app'),
+      '@pres': path.resolve(__dirname, './src/pres'),
+      '@shares': path.resolve(__dirname, './shares'),
     },
   },
   server: {

@@ -1,0 +1,12 @@
+{
+  "appName": "Biometric Attendance Dashboard",
+  "apiBase": "/api",
+  "version": "1.0.0",
+  "cookieName": "token",
+  "cookieMaxAge": 604800,
+  "features": {
+    "csvImport": true,
+    "leaveManagement": true,
+    "salaryTracking": true
+  }
+}

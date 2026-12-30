@@ -1,0 +1,12 @@
+{
+  "env": "development",
+  "apiBase": "/api",
+  "backendUrl": "http://localhost:5001",
+  "ssrPort": 5173,
+  "debug": true,
+  "features": {
+    "csvImport": true,
+    "leaveManagement": true,
+    "salaryTracking": true
+  }
+}

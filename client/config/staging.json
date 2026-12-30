@@ -1,0 +1,12 @@
+{
+  "env": "staging",
+  "apiBase": "/api",
+  "backendUrl": "https://api.staging.example.com",
+  "ssrPort": 5173,
+  "debug": false,
+  "features": {
+    "csvImport": true,
+    "leaveManagement": true,
+    "salaryTracking": true
+  }
+}

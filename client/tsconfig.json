@@ -14,7 +14,14 @@
     "noUnusedLocals": true,
     "noUnusedParameters": true,
     "noFallthroughCasesInSwitch": true,
-    "types": ["node"]
+    "types": ["node"],
+    "baseUrl": ".",
+    "paths": {
+      "@app/*": ["src/app/*"],
+      "@pres/*": ["src/pres/*"],
+      "@shares/*": ["shares/*"],
+      "@/*": ["src/*"]
+    }
   },
-  "include": ["src", "server"]
+  "include": ["src", "server", "shares/globals.d.ts"]
 }

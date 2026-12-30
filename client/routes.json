@@ -1,0 +1,204 @@
+{
+  "routes": [
+    {
+      "route": "GET /login",
+      "pageName": "login",
+      "handler": "./build/app/handelers/login-handler",
+      "security": "L0Session",
+      "expSvcOperation": "authService.login",
+      "isAjax": false,
+      "tracking": { "flagEnabled": false },
+      "i18n": { "preload": ["/content"] }
+    },
+    {
+      "route": "GET /ajax/login",
+      "pageName": "login_ajax",
+      "handler": "./build/app/handelers/ajax-handler",
+      "security": "L0Session",
+      "expSvcOperation": "authService.login",
+      "isAjax": true,
+      "tracking": { "flagEnabled": false },
+      "i18n": { "preload": ["/content"] }
+    },
+    {
+      "route": "GET /register",
+      "pageName": "register",
+      "handler": "./build/app/handelers/register-handler",
+      "security": "L0Session",
+      "expSvcOperation": "authService.register",
+      "isAjax": false,
+      "tracking": { "flagEnabled": false },
+      "i18n": { "preload": ["/content"] }
+    },
+    {
+      "route": "GET /ajax/register",
+      "pageName": "register_ajax",
+      "handler": "./build/app/handelers/ajax-handler",
+      "security": "L0Session",
+      "expSvcOperation": "authService.register",
+      "isAjax": true,
+      "tracking": { "flagEnabled": false },
+      "i18n": { "preload": ["/content"] }
+    },
+    {
+      "route": "GET /",
+      "pageName": "index",
+      "handler": "./build/app/handelers/index-handler",
+      "security": "L0Session",
+      "expSvcOperation": "",
+      "isAjax": false,
+      "tracking": { "flagEnabled": false },
+      "i18n": { "preload": ["/content"] }
+    },
+    {
+      "route": "GET /dashboard",
+      "pageName": "dashboard",
+      "handler": "./build/app/handelers/dashboard",
+      "security": "L1Session",
+      "expSvcOperation": "dashboardService.getData",
+      "isAjax": false,
+      "tracking": { "flagEnabled": false },
+      "i18n": { "preload": ["/content"] }
+    },
+    {
+      "route": "GET /ajax/dashboard",
+      "pageName": "dashboard_ajax",
+      "handler": "./build/app/handelers/ajax-handler",
+      "security": "L1Session",
+      "expSvcOperation": "dashboardService.getData",
+      "isAjax": true,
+      "tracking": { "flagEnabled": false },
+      "i18n": { "preload": ["/content"] }
+    },
+    {
+      "route": "GET /attendance",
+      "pageName": "attendance",
+      "handler": "./build/app/handelers/attendance",
+      "security": "L1Session",
+      "expSvcOperation": "attendanceService.getRecords",
+      "isAjax": false,
+      "tracking": { "flagEnabled": false },
+      "i18n": { "preload": ["/content"] }
+    },
+    {
+      "route": "GET /ajax/attendance",
+      "pageName": "attendance_ajax",
+      "handler": "./build/app/handelers/ajax-handler",
+      "security": "L1Session",
+      "expSvcOperation": "attendanceService.getRecords",
+      "isAjax": true,
+      "tracking": { "flagEnabled": false },
+      "i18n": { "preload": ["/content"] }
+    },
+    {
+      "route": "GET /employees",
+      "pageName": "employees",
+      "handler": "./build/app/handelers/employees",
+      "security": "L1Session",
+      "expSvcOperation": "employeeService.getEmployees",
+      "isAjax": false,
+      "tracking": { "flagEnabled": false },
+      "i18n": { "preload": ["/content"] }
+    },
+    {
+      "route": "GET /ajax/employees",
+      "pageName": "employees_ajax",
+      "handler": "./build/app/handelers/ajax-handler",
+      "security": "L1Session",
+      "expSvcOperation": "employeeService.getEmployees",
+      "isAjax": true,
+      "tracking": { "flagEnabled": false },
+      "i18n": { "preload": ["/content"] }
+    },
+    {
+      "route": "GET /leaves",
+      "pageName": "leaves",
+      "handler": "./build/app/handelers/leaves",
+      "security": "L1Session",
+      "expSvcOperation": "leaveService.getLeaves",
+      "isAjax": false,
+      "tracking": { "flagEnabled": false },
+      "i18n": { "preload": ["/content"] }
+    },
+    {
+      "route": "GET /ajax/leaves",
+      "pageName": "leaves_ajax",
+      "handler": "./build/app/handelers/ajax-handler",
+      "security": "L1Session",
+      "expSvcOperation": "leaveService.getLeaves",
+      "isAjax": true,
+      "tracking": { "flagEnabled": false },
+      "i18n": { "preload": ["/content"] }
+    },
+    {
+      "route": "GET /holidays",
+      "pageName": "holidays",
+      "handler": "./build/app/handelers/holidays",
+      "security": "L1Session",
+      "expSvcOperation": "holidayService.getHolidays",
+      "isAjax": false,
+      "tracking": { "flagEnabled": false },
+      "i18n": { "preload": ["/content"] }
+    },
+    {
+      "route": "GET /ajax/holidays",
+      "pageName": "holidays_ajax",
+      "handler": "./build/app/handelers/ajax-handler",
+      "security": "L1Session",
+      "expSvcOperation": "holidayService.getHolidays",
+      "isAjax": true,
+      "tracking": { "flagEnabled": false },
+      "i18n": { "preload": ["/content"] }
+    },
+    {
+      "route": "GET /salary",
+      "pageName": "salary",
+      "handler": "./build/app/handelers/salary",
+      "security": "L1Session",
+      "expSvcOperation": "salaryService.getSalary",
+      "isAjax": false,
+      "tracking": { "flagEnabled": false },
+      "i18n": { "preload": ["/content"] }
+    },
+    {
+      "route": "GET /ajax/salary",
+      "pageName": "salary_ajax",
+      "handler": "./build/app/handelers/ajax-handler",
+      "security": "L1Session",
+      "expSvcOperation": "salaryService.getSalary",
+      "isAjax": true,
+      "tracking": { "flagEnabled": false },
+      "i18n": { "preload": ["/content"] }
+    },
+    {
+      "route": "GET /import-csv",
+      "pageName": "import-csv",
+      "handler": "./build/app/handelers/import-csv",
+      "security": "L1Session",
+      "expSvcOperation": "importCsvService.getUploads",
+      "isAjax": false,
+      "tracking": { "flagEnabled": false },
+      "i18n": { "preload": ["/content"] }
+    },
+    {
+      "route": "GET /ajax/import-csv",
+      "pageName": "import-csv_ajax",
+      "handler": "./build/app/handelers/ajax-handler",
+      "security": "L1Session",
+      "expSvcOperation": "importCsvService.getUploads",
+      "isAjax": true,
+      "tracking": { "flagEnabled": false },
+      "i18n": { "preload": ["/content"] }
+    },
+    {
+      "route": "GET /logout",
+      "pageName": "logout",
+      "handler": "./build/app/handelers/logout-handler",
+      "security": "L1Session",
+      "expSvcOperation": "authService.logout",
+      "isAjax": false,
+      "tracking": { "flagEnabled": false },
+      "i18n": { "preload": ["/content"] }
+    }
+  ]
+}

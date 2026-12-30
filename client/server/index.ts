@@ -146,6 +146,65 @@ function injectBody(template: string, body: string): string {
 }
 
 // ---------------------------------------------------------------------------
+// AJAX JSON routes: /ajax/<feature> -> fetch backend directly, return JSON
+// Used by client-side data refreshes after the initial SSR page render.
+// routes.json (SSOT) maps each /ajax path to its expSvcOperation, which we
+// translate into the corresponding backend /api endpoint.
+// The browser sends a `token` cookie; we translate it into a Bearer header
+// for the backend (:5001).
+// ---------------------------------------------------------------------------
+import routesDef from '../routes.json';
+
+const AJAX_ROUTES: Record<string, string> = {};
+for (const r of (routesDef as any).routes ?? []) {
+  if (r.isAjax) {
+    const path = r.route.replace('GET ', '');
+    AJAX_ROUTES[path] = r.expSvcOperation;
+  }
+}
+
+// Map expSvcOperation names to backend API paths.
+function operationToBackendPath(op: string): string | null {
+  const mapping: Record<string, string> = {
+    'authService.login': '/api/auth/login',
+    'authService.register': '/api/auth/register',
+    'authService.logout': '/api/auth/logout',
+    'dashboardService.getData': '/api/dashboard/stats',
+    'attendanceService.getRecords': '/api/attendance',
+    'employeeService.getEmployees': '/api/employees',
+    'leaveService.getLeaves': '/api/leaves',
+    'holidayService.getHolidays': '/api/holidays',
+    'salaryService.getSalary': '/api/salary',
+    'importCsvService.getUploads': '/api/import-csv',
+  };
+  return mapping[op] ?? null;
+}
+
+app.get('/ajax/*', async (req, res) => {
+  const ajaxPath = req.originalUrl;
+  const op = AJAX_ROUTES[ajaxPath];
+  if (!op) {
+    res.status(404).json({ message: 'AJAX route not found' });
+    return;
+  }
+  const backendPath = operationToBackendPath(op);
+  if (!backendPath) {
+    res.status(501).json({ message: 'AJAX operation not mapped to backend' });
+    return;
+  }
+  const token = (req.cookies.token as string | undefined) ?? null;
+  try {
+    const upstream = await fetch(`${BACKEND_URL}${backendPath}`, {
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+    });
+    const data = await upstream.json();
+    res.status(upstream.status).json(data);
+  } catch (_err) {
+    res.status(502).json({ message: 'Backend service unavailable' });
+  }
+});
+
+// ---------------------------------------------------------------------------
 // SSR render: every non-API GET becomes a server-rendered page
 // ---------------------------------------------------------------------------
 app.get('*', async (req, res) => {
