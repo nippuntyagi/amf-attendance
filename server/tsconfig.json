@@ -4,8 +4,9 @@
     "module": "nodenext",
     "lib": ["ES2022"],
     "outDir": "./dist",
-    "rootDir": "./src",
+    "rootDir": ".",
     "skipLibCheck": true,
+    "allowJs": true,
     "forceConsistentCasingInFileNames": true,
     "resolveJsonModule": true,
     "moduleResolution": "nodenext",
@@ -13,6 +14,6 @@
     "declarationMap": true,
     "sourceMap": true
   },
-  "include": ["src/**/*"],
+  "include": ["src/**/*", "config/**/*", "handlers/**/*", "locales/**/*"],
   "exclude": ["node_modules", "dist"]
 }

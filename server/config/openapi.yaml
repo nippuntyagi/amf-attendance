@@ -1,0 +1,161 @@
+# OpenAPI specification for Biometric Attendance API
+openapi: 3.0.3
+info:
+  title: Biometric Attendance API
+  version: 1.0.0
+  description: API for biometric attendance tracking, leave management, and salary
+servers:
+  - url: http://localhost:5001
+    description: Development server
+paths:
+  /api/auth/login:
+    post:
+      summary: Login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+  /api/auth/register:
+    post:
+      summary: Register
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+      responses:
+        '201':
+          description: Created
+  /api/auth/me:
+    get:
+      summary: Get current user
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Success
+  /api/employees:
+    get:
+      summary: List employees
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Success
+    post:
+      summary: Create employee
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NewEmployee'
+      responses:
+        '201':
+          description: Created
+  /api/attendance:
+    get:
+      summary: List attendance
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Success
+    post:
+      summary: Record attendance
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NewAttendance'
+      responses:
+        '201':
+          description: Created
+  /api/dashboard/stats:
+    get:
+      summary: Dashboard stats
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Success
+components:
+  schemas:
+    User:
+      type: object
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        email: { type: string }
+        role: { type: string, enum: [employer, employee] }
+        employee_id: { type: integer }
+    LoginRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email: { type: string }
+        password: { type: string }
+    RegisterRequest:
+      type: object
+      required: [name, email, password, role]
+      properties:
+        name: { type: string }
+        email: { type: string }
+        password: { type: string }
+        role: { type: string, enum: [employer, employee] }
+    AuthResponse:
+      type: object
+      properties:
+        token: { type: string }
+        user: { $ref: '#/components/schemas/User' }
+    NewEmployee:
+      type: object
+      required: [employee_code, full_name, email]
+      properties:
+        employee_code: { type: string }
+        full_name: { type: string }
+        email: { type: string }
+        phone: { type: string }
+        department: { type: string }
+        designation: { type: string }
+        date_of_joining: { type: string }
+        is_active: { type: boolean }
+    NewAttendance:
+      type: object
+      required: [employee_id, work_date]
+      properties:
+        employee_id: { type: integer }
+        punch_in: { type: string }
+        punch_out: { type: string }
+        work_date: { type: string }
+        source: { type: string }
+    DashboardStats:
+      type: object
+      properties:
+        total_employees: { type: integer }
+        present_today: { type: integer }
+        absent_today: { type: integer }
+        late_today: { type: integer }
+        early_out_today: { type: integer }
+        pending_leaves: { type: integer }
+        total_salary_paid: { type: integer }
+securitySchemes:
+  bearerAuth:
+    type: http
+    scheme: bearer
+    bearerFormat: JWT

@@ -1,0 +1,24 @@
+{
+  "env": "staging",
+  "port": 5001,
+  "host": "0.0.0.0",
+  "corsOrigin": "*",
+  "debug": false,
+  "jwt": {
+    "secret": "staging_change_me",
+    "expiresIn": "7d"
+  },
+  "db": {
+    "connectionStringEnv": "SQL_CONNECTION_STRING"
+  },
+  "upload": {
+    "maxFileSize": 10485760,
+    "allowedTypes": [".csv"],
+    "dest": "uploads"
+  },
+  "features": {
+    "csvImport": true,
+    "leaveManagement": true,
+    "salaryTracking": true
+  }
+}

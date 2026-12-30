@@ -3,29 +3,25 @@ import express, { Application } from 'express';
 import cors from 'cors';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { initDb } from './db.js';
+import { initDb } from './adaptors/db.js';
+import { getConfig, ENV } from '../config/index.js';
+
+import { authRoutes, employeeRoutes, attendanceRoutes, leaveRoutes, holidayRoutes, salaryRoutes, dashboardRoutes } from '../handlers/index.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-import authRoutes from './routes/auth.js';
-import employeeRoutes from './routes/employees.js';
-import attendanceRoutes from './routes/attendance.js';
-import leaveRoutes from './routes/leaves.js';
-import holidayRoutes from './routes/holidays.js';
-import salaryRoutes from './routes/salary.js';
-import dashboardRoutes from './routes/dashboard.js';
-
+const config = getConfig();
 const app: Application = express();
-const PORT = process.env.PORT || 5001;
+const PORT = Number(process.env.PORT) || config.port || 5001;
 
-app.use(cors());
+app.use(cors({ origin: config.corsOrigin || '*' }));
 app.use(express.json());
-app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
+app.use('/uploads', express.static(path.join(__dirname, '..', 'uploads')));
 
 // Health check
 app.get('/api/health', (_req, res) => {
-  res.json({ status: 'ok', message: 'Attendance API is running' });
+  res.json({ status: 'ok', message: 'Attendance API is running', env: ENV });
 });
 
 // API routes
@@ -51,7 +47,7 @@ app.use((err: any, _req: express.Request, res: express.Response, _next: express.
 initDb()
   .then(() => {
     app.listen(PORT, () => {
-      console.log(`Server running on http://localhost:${PORT}`);
+      console.log(`Server running on http://localhost:${PORT} (env: ${ENV})`);
     });
   })
   .catch((err) => {
